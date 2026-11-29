@@ -185,9 +185,9 @@ services:
       - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
       - ./hadoop/warehouse:/user/hive/warehouse
       - ./spark/logs:/opt/bitnami/spark/logs
-      - /home/zack/spark-temp:/tmp/spark-temp
-      - /home/zack/spark-work:/opt/spark/work
-      - /home/zack/hadoop-temp:/tmp/hadoop-temp
+      - ./spark-temp:/tmp/spark-temp
+      - ./spark-work:/opt/spark/work
+      - ./hadoop-temp:/tmp/hadoop-temp
     networks:
       - datastack-net
     restart: always
@@ -216,9 +216,9 @@ services:
       - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
       - ./hadoop/warehouse:/user/hive/warehouse
       - ./spark/logs:/opt/bitnami/spark/logs
-      - /home/zack/spark-temp:/tmp/spark-temp
-      - /home/zack/spark-work:/opt/spark/work
-      - /home/zack/hadoop-temp:/tmp/hadoop-temp
+      - ./spark-temp:/tmp/spark-temp
+      - ./spark-work:/opt/spark/work
+      - ./hadoop-temp:/tmp/hadoop-temp
     depends_on:
       - spark-master
     ports:
@@ -250,9 +250,9 @@ services:
       - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
       - ./hadoop/warehouse:/user/hive/warehouse
       - ./spark/logs:/opt/bitnami/spark/logs
-      - /home/zack/spark-temp:/tmp/spark-temp
-      - /home/zack/spark-work:/opt/spark/work
-      - /home/zack/hadoop-temp:/tmp/hadoop-temp
+      - ./spark-temp:/tmp/spark-temp
+      - ./spark-work:/opt/spark/work
+      - ./hadoop-temp:/tmp/hadoop-temp
     depends_on:
       - spark-master
     ports:
@@ -284,9 +284,9 @@ services:
       - ../data:/mnt/data
       - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
       - ./hive/hive-site.xml:/opt/spark/conf/hive-site.xml
-      - /home/zack/spark-temp:/tmp/spark-temp
-      - /home/zack/spark-work:/opt/spark/work
-      - /home/zack/hadoop-temp:/tmp/hadoop-temp
+      - ./spark-temp:/tmp/spark-temp
+      - ./spark-work:/opt/spark/work
+      - ./hadoop-temp:/tmp/hadoop-temp
       - ./data-transfer:/data-transfer
       - /mnt/d:/mnt/d
     depends_on:
