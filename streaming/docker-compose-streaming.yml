@@ -191,7 +191,7 @@ services:
     hostname: flink-jobmanager
     command: jobmanager
     ports:
-      - "8081:8081"
+      - "8091:8081"  # host 8091: spark-worker-1 already uses 8081
       - "9249:9249"  # <-- port prometheus metrics
     volumes:
       - ./flink/conf/flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
@@ -293,7 +293,7 @@ services:
       - '--config.file=/etc/alertmanager/alertmanager.yml'
       - '--storage.path=/alertmanager'
     ports:
-      - "9093:9093"
+      - "9095:9093"  # host 9095: broker2 already uses 9093
     networks:
       - streaming_net
     restart: unless-stopped
