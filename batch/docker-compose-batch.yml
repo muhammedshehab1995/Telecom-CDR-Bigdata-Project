@@ -350,11 +350,26 @@ services:
       - AIRFLOW__CORE__FERNET_KEY=QMJWpgCUkJ_Tn9rtQS7rS9IJ6ZXrB3GjHBvomloI-gI=
       - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=True
       - AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=False
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - _PIP_ADDITIONAL_REQUIREMENTS=docker boto3 tqdm
+      # Optional: set these in a .env file to enable the S3 upload task
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-me-south-1}
+      - CDR_S3_BUCKET=${CDR_S3_BUCKET:-cdr-telecom-data-lake-dev}
     volumes:
-      - ./airflow/dags:/opt/airflow/dags
+      - ../airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
-      - ./airflow/plugins:/opt/airflow/plugins
-    command: bash -c "airflow db migrate && airflow webserver"
+      - ../airflow/plugins:/opt/airflow/plugins
+      - ../upload_to_s3.py:/opt/airflow/scripts/upload_to_s3.py:ro
+      - ./jupyter/notebooks/exports:/mnt/data
+      # Lets Airflow run spark-submit inside the spark-master container
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: >
+      bash -c "airflow db migrate &&
+      (airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true) &&
+      (airflow scheduler &) &&
+      exec airflow webserver"
     depends_on:
       - airflow-db
     networks:
