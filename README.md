@@ -1,26 +1,6 @@
 <p align="center">
-  <img src="assets/github-header-image.png" alt="CDR Telecom Big Data Platform" width="100%"/>
+  <img src="assets/github-header-image.png" alt="Telecom Big Data Analytics Platform: Spark, HDFS, Hive, Kafka, Flink, AWS S3, Terraform, Docker, Grafana" width="100%"/>
 </p>
-
-<div align="center">
-
-# 📡 Telecom CDR Big Data Project
-
-**Turning millions of phone-call and internet records into network, customer and revenue insights, in batch and in real time.**
-
-![Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
-![Hadoop](https://img.shields.io/badge/Hadoop%20HDFS-66CCFF?style=for-the-badge&logo=apachehadoop&logoColor=black)
-![Hive](https://img.shields.io/badge/Apache%20Hive-FDEE21?style=for-the-badge&logo=apachehive&logoColor=black)
-![Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
-![Flink](https://img.shields.io/badge/Apache%20Flink-E6526F?style=for-the-badge&logo=apacheflink&logoColor=white)
-![AWS S3](https://img.shields.io/badge/AWS%20S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)
-
-</div>
-
----
 
 ## 📌 The Project in 30 Seconds
 
