@@ -2,7 +2,6 @@
   <img src="assets/github-header-image.png" alt="Telecom Big Data Analytics Platform: Spark, HDFS, Hive, Kafka, Flink, AWS S3, Terraform, Docker, Grafana" width="100%"/>
 </p>
 
-## 📌 The Project in 30 Seconds
 
 Every time you make a call, send an SMS or use mobile internet, your operator writes a **CDR (Call Detail Record)**: who, when, how long, which network, how much data, how much it cost. A telecom operator produces **millions of these per hour**.
 
