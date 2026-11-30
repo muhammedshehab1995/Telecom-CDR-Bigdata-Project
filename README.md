@@ -66,6 +66,7 @@ flowchart TB
 | **PostgreSQL** | A classic database | Stores Flink's live results for Grafana |
 | **Grafana / Superset / Power BI** | Dashboards | Live operations views (Grafana) and business reports (Superset, Power BI) |
 | **Prometheus + AlertManager** | A smoke detector | Collects health metrics and fires alerts (e.g. Kafka lag, anomaly spikes) |
+| **Airflow** | A scheduler with a to-do list | Runs the daily batch pipeline: ingest & clean ➜ hourly features ➜ upload to S3 |
 | **Docker Compose** | One-click start for many services | Runs everything above on your laptop |
 
 ---
@@ -131,13 +132,17 @@ Telecom-CDR-Bigdata-Project/
 │   ├── hadoop/ · hive/ · spark/    # Service configuration
 │   └── jupyter/
 │       ├── Dockerfile              # JupyterLab + PySpark image
-│       └── notebooks/work/spark-apps/
-│           ├── 01 Data Quality And Anonymization.ipynb
-│           ├── 02 Hive Feature Engineering.ipynb
-│           ├── 03 Network Trend And Anomaly Analysis.ipynb
-│           ├── 04 Data Visualization.ipynb
-│           ├── anonymize_cdr.py    # SHA-256 anonymization (Spark)
-│           └── …supporting notebooks
+│       └── notebooks/
+│           ├── jobs/                   # Spark jobs that Airflow runs
+│           │   ├── cdr_ingest_and_clean.py      # Raw CSV ➜ clean, anonymized Hive table
+│           │   └── cdr_feature_engineering.py   # Hourly features + spike detection
+│           └── work/spark-apps/        # Analysis notebooks
+│               ├── 01 Data Quality And Anonymization.ipynb
+│               ├── 02 Hive Feature Engineering.ipynb
+│               ├── 03 Network Trend And Anomaly Analysis.ipynb
+│               ├── 04 Data Visualization.ipynb
+│               ├── anonymize_cdr.py    # SHA-256 anonymization (Spark)
+│               └── …supporting notebooks
 │
 ├── streaming/                      # ⚡ STREAMING PATH
 │   ├── docker-compose-streaming.yml  # Zookeeper, Kafka ×3, Flink, Postgres, Prometheus, Grafana
@@ -151,7 +156,7 @@ Telecom-CDR-Bigdata-Project/
 │   ├── dev-batch.sh · dev-streaming.sh · start-hdfs.sh · stop-all.sh
 │   └── logs-batch.sh · logs-streaming.sh
 │
-└── airflow/dags/cdr_batch_pipeline.py   # Batch orchestration DAG (work in progress)
+└── airflow/dags/cdr_batch_pipeline.py   # Daily batch DAG: ingest ➜ features ➜ S3
 ```
 
 ---
@@ -202,7 +207,9 @@ python3 upload_to_s3.py --source ./data --bucket cdr-telecom-data-lake-dev --reg
 
 ```bash
 docker network create datastack-net
-cd batch && docker compose -f docker-compose-batch.yml up -d --build
+cd batch
+mkdir -p jupyter/notebooks/exports && chmod 777 jupyter/notebooks/exports   # pipeline output folder
+docker compose -f docker-compose-batch.yml up -d --build
 
 # copy your CSV files into HDFS
 docker exec -it namenode bash
@@ -211,9 +218,19 @@ hdfs dfs -put /mnt/data/raw/* /data/raw/
 exit
 ```
 
-### Step 5: Run the notebooks
+### Step 5: Run the batch pipeline
 
-Open **JupyterLab at http://localhost:8888**, go to `work/spark-apps/`, and run notebooks **01 ➜ 04 in order** (*Kernel ▸ Restart & Run All*). Each one uses the output of the previous one.
+**Option A: automatically, with Airflow.** Open **Airflow at http://localhost:8070** (admin / admin), find `cdr_batch_pipeline` and click ▶ *Trigger DAG*. On the first start Airflow needs 1–2 minutes to install its Python packages. The DAG runs three tasks:
+
+| Task | What it does |
+|---|---|
+| `spark_ingest_and_clean` | Reads the raw CSVs from HDFS, removes duplicates and bad timestamps, hashes phone numbers (SHA-256) and saves the Hive table `cdr_anonymized` |
+| `spark_feature_engineering` | Builds hourly features (calls, users, cells, success rate, revenue, spike detection) into `cdr_hourly_features` and `cdr_hourly_service_mix`, and exports them as Parquet to `batch/jupyter/notebooks/exports/analytics/` |
+| `upload_analytics_to_s3` | Uploads those Parquet files to the `analytics/` zone in S3. Skipped automatically when no AWS keys are set |
+
+> To turn on the S3 step, create `batch/.env` with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (optionally `AWS_DEFAULT_REGION` and `CDR_S3_BUCKET`) before starting the containers.
+
+**Option B: step by step, in notebooks.** Open **JupyterLab at http://localhost:8888**, go to `work/spark-apps/`, and run notebooks **01 ➜ 04 in order** (*Kernel ▸ Restart & Run All*). Each one uses the output of the previous one.
 
 ### Step 6: Start the streaming path
 
@@ -278,7 +295,7 @@ cd ../streaming && docker compose -f docker-compose-streaming.yml down
 ## 🛣️ Project Status & Next Steps
 
 - ✅ Batch path (HDFS ➜ Spark ➜ Hive ➜ dashboards) and streaming path (Kafka ➜ Flink ➜ Postgres ➜ Grafana) are built and containerized.
-- 🚧 **Airflow orchestration is in progress.** The DAG in `airflow/dags/` describes the target flow (*ingest ➜ feature engineering ➜ upload to S3*), but the notebooks are still run by hand.
+- ✅ **Airflow orchestration works.** The `cdr_batch_pipeline` DAG runs the two Spark jobs in `batch/jupyter/notebooks/jobs/` every day (*ingest & clean ➜ feature engineering ➜ upload to S3*).
 - 💡 Next: unit tests for the generator and anomaly rules, and a CI pipeline with GitHub Actions.
 
 ---
@@ -287,6 +304,7 @@ cd ../streaming && docker compose -f docker-compose-streaming.yml down
 
 | Problem | Fix |
 |---|---|
+| Airflow task `spark_ingest_and_clean` fails with "No CDR rows found" | Load the CSV files into HDFS first (Step 4), then trigger the DAG again. |
 | JupyterLab kernel dies when Spark starts | Give Docker more memory (8 GB or more) and restart the `jupyter` container. |
 | HDFS NameNode won't start | Check `docker logs namenode`; on a brand-new setup the NameNode may need formatting (`hdfs namenode -format`). |
 | Producer can't reach Kafka | Outside Docker use `localhost:9092`; inside Docker use `broker1:29092`. |
