@@ -70,7 +70,7 @@ def upload_analytics_to_s3(**_):
     subprocess.run(
         [
             "python3", "/opt/airflow/scripts/upload_to_s3.py",
-            "--source", "/mnt/data",
+            "--source", "/mnt/data/analytics",
             "--bucket", os.getenv("CDR_S3_BUCKET", "cdr-telecom-data-lake-dev"),
             "--region", os.getenv("AWS_DEFAULT_REGION", "me-south-1"),
         ],
