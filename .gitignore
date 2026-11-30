@@ -407,3 +407,10 @@ htmlcov/
 # Keep SQL schema files
 !schema/*.sql
 !migrations/*.sql
+
+# Runtime output from the batch pipeline
+batch/jupyter/notebooks/exports/
+batch/spark-temp/
+batch/spark-work/
+batch/hadoop-temp/
+batch/airflow/logs/
